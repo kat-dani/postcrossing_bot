@@ -33,8 +33,8 @@ UTC_PLUS_5 = timezone(timedelta(hours=5))
 SENT_FILE = "sent_posts.txt"
 GROUPS_FILE = "groups.txt"
 
-DAYS_LIMIT = 31
-SPECIAL_GROUP_HOURS_LIMIT = 24
+DAYS_LIMIT = 7
+SPECIAL_GROUP_HOURS_LIMIT = 48
 
 ALWAYS_SEND_GROUPS = {
     "218412300",
@@ -73,6 +73,24 @@ POST_EXCHANGE_REGEX = re.compile(
     re.IGNORECASE
 )
 
+# "оставляйте ссылки на свои обменники в комментариях":
+# слова "остав..." и "обменник..." рядом (в одном предложении), в любом порядке.
+# Текст перед проверкой приводится к нижнему регистру и "ё" заменяется на "е".
+LEAVE_LINKS_REGEX = re.compile(
+    r"(\bостав\w*[^.!?]{0,60}\bобменник\w*|\bобменник\w*[^.!?]{0,60}\bостав\w*)",
+    re.IGNORECASE
+)
+
+# "найти данную открытку себе в коллекцию":
+# по порядку "найти" -> "открытк..." -> "коллекци..." в одном предложении.
+# Формы "найден/найдено" (обмен найден) не подходят, только найти/найду/найдете и т.п.
+FIND_IN_COLLECTION_REGEX = re.compile(
+    r"\b(?:найт\w*|найд(?:у|е[тшм]|ите)\w*|наш(?:л|ел)\w*)"
+    r"[^.!?]{0,40}\bоткрытк\w*"
+    r"[^.!?]{0,40}\bколлекци\w*",
+    re.IGNORECASE
+)
+
 
 def log(message):
     now = datetime.now(UTC_PLUS_5).strftime("%Y-%m-%d %H:%M:%S")
@@ -81,6 +99,7 @@ def log(message):
 
 def normalize_text(text):
     text = text.lower()
+    text = text.replace("ё", "е")
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
@@ -89,6 +108,12 @@ def contains_keyword(text):
     text_norm = normalize_text(text)
 
     if POST_EXCHANGE_REGEX.search(text_norm):
+        return True
+
+    if LEAVE_LINKS_REGEX.search(text_norm):
+        return True
+
+    if FIND_IN_COLLECTION_REGEX.search(text_norm):
         return True
 
     for word in KEYWORDS:
