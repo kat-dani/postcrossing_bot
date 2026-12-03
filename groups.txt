@@ -65,7 +65,6 @@ postkross_wjatka
 postcrossing_belladonna
 orelpostcrossers
 arhcrossing
-postcrossing_arh
 club_serppost
 postcrossaratov
 postcrossing_adygea
