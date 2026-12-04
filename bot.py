@@ -33,7 +33,7 @@ UTC_PLUS_5 = timezone(timedelta(hours=5))
 SENT_FILE = "sent_posts.txt"
 GROUPS_FILE = "groups.txt"
 
-DAYS_LIMIT = 7
+DAYS_LIMIT = 3
 SPECIAL_GROUP_HOURS_LIMIT = 48
 
 ALWAYS_SEND_GROUPS = {
